@@ -781,14 +781,15 @@ html.escuro :is(.mapabox,.caderno) :is(img,canvas){filter:none}
 /* jogos originais do Journal: 3 jogos, 40 fases cada */
 const FASES=40;
 const sorte=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const JOGOS={pulo:['Salto nas Nuvens','Toque para pular. Toque de novo no ar para voar um pouco mais.'],colheita:['Jardim de Estrelas','Deslize o dedo, junte as estrelinhas e desvie das nuvens de chuva.'],caca:['Caça-palavras','Arraste, ou toque na primeira e na última letra.']};
+const JOGOS={pulo:['Dino nas Nuvens','Toque para pular. Toque de novo no ar para voar um pouco mais.'],colheita:['Gatinho das Estrelas','Deslize o dedo, junte as estrelinhas e desvie dos sapinhos.'],caca:['Caça-palavras','Arraste, ou toque na primeira e na última letra.']};
 let jogoMenu=null;
 const feitas=j=>(db.jogos&&db.jogos[j])||0;
 function venceu(j,n){db.jogos=db.jogos||{};db.jogos[j]=Math.max(feitas(j),n+1);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 function desenho(g,linhas,cores,x,y,t){linhas.forEach((l,j)=>[...l].forEach((c,i)=>{if(cores[c]){g.fillStyle=cores[c];g.fillRect(x+i*t,y+j*t,t,t)}}))}
-const PINTO=['..yyyy..','.yyyyyy.','yyyyyyyy','yykyykyy','yoyyyyoy','yyykkyyy','.yyyyyy.','..yyyy..'];
-const RAPOSA=['...ww...','..wwww..','.wwwwww.','wwkwwkww','wwwwwwww','.wwwwww.','.o..o..o','o..o..o.'];
-const PIX={y:'#ffe08a',k:'#513229',o:'#8fb8e8',w:'#b9bfd6'};
+const PINTO=['y......y','yy....yy','yyyyyyyy','yykyykyy','yyyyyyyy','yyywwyyy','.yyyyyy.','..y..y..'];
+const DINO=['....gggg','....gkgg','....gggg','g...ggw.','gg.ggg..','ggggggg.','.gggg...','..g.g...'];
+const RAPOSA=['.ff..ff.','.fk..kf.','ffffffff','ffffffff','fkkkkkkf','.ffffff.','ff....ff','f......f'];
+const PIX={g:'#6fae7f',f:'#8cc277',y:'#f2b866',k:'#513229',o:'#8fb8e8',w:'#b9bfd6'};
 /* ---------- pulo ---------- */
 function criaPulo(n){const r=sorte(100+n),vel=80+n*1.6,alc=vel*.66,obs=[],estrelas=[];let x=260;const total=12+Math.floor(n*.7);
 for(let i=0;i<total;i++){x+=vel*.95+40+r()*70;const buraco=n>2&&r()<.35;const o=buraco?{t:'b',x,w:Math.min(alc*.6,22+r()*(10+n))}:{t:'p',x,w:13,h:r()<Math.min(.5,n/50)?24:15};obs.push(o);if(r()<.6)estrelas.push({x:x+o.w/2,y:80+r()*20});x+=o.w}
@@ -806,7 +807,7 @@ g.fillStyle='#ffffff';g.fillRect(0,140,W,8);g.fillStyle='#e9eef8';g.fillRect(0,1
 for(const o of obs){const ox=Math.round(o.x-cam);if(ox>W||ox+o.w<0)continue;if(o.t==='b'){g.fillStyle='#a9bfe0';g.fillRect(ox,140,o.w,40)}else{g.fillStyle='#b9a9d6';g.fillRect(ox,140-o.h,o.w,o.h);g.fillStyle='#ddd2ee';g.fillRect(ox+2,140-o.h+2,5,4)}}
 for(const e of estrelas)if(!e.pega){const ex=Math.round(e.x-cam);g.fillStyle='#ffc928';g.fillRect(ex-2,e.y-6,4,12);g.fillRect(ex-6,e.y-2,12,4)}
 const bx=Math.round(j.fim-cam);g.fillStyle='#513229';g.fillRect(bx,86,3,54);g.fillStyle='#e0708c';g.fillRect(bx+3,86,22,14);
-desenho(g,PINTO,PIX,40,Math.round(140+j.y-16),2);g.fillStyle='#513229';g.font='bold 11px sans-serif';g.fillText('★ '+j.pontos,8,14);
+desenho(g,DINO,PIX,40,Math.round(140+j.y-16),2);g.fillStyle='#513229';g.font='bold 11px sans-serif';g.fillText('★ '+j.pontos,8,14);
 g.fillStyle='#51322933';g.fillRect(90,8,140,5);g.fillStyle='#513229';g.fillRect(90,8,140*Math.min(1,(j.x+40)/j.fim),5)}};return j}
 /* ---------- labirinto ---------- */
 function labirinto(n){const r=sorte(500+n),W=n<10?9:n<25?11:13,H=n<10?11:n<25?13:15,m=Array.from({length:H},()=>Array(W).fill(1)),pilha=[[1,1]];m[1][1]=0;
@@ -830,7 +831,7 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]){g.fillStyle='#b9acd8';g.fill
 g.fillStyle='#e9b949';for(const k of milho){const[x,y]=k.split(',').map(Number);g.fillRect(x*c+6,y*c+6,4,4)}
 for(const k of macas){const[x,y]=k.split(',').map(Number);g.fillStyle='#8fb8e8';g.fillRect(x*c+5,y*c+3,6,10);g.fillRect(x*c+3,y*c+5,10,6)}
 const em=(o,passo)=>{const a=Math.max(0,Math.min(1,o.t/passo));return[(o.px+(o.x-o.px)*a)*c,(o.py+(o.y-o.py)*a)*c]};
-for(const f of raposas){const[x,y]=em(f,tF);desenho(g,RAPOSA,j.medo?{o:'#f7c6d0',k:'#513229',w:'#f7c6d0'}:PIX,Math.round(x),Math.round(y),2)}
+for(const f of raposas){const[x,y]=em(f,tF);desenho(g,RAPOSA,j.medo?{f:'#f7c6d0',k:'#513229'}:PIX,Math.round(x),Math.round(y),2)}
 const[x,y]=em(eu,.17);desenho(g,PINTO,PIX,Math.round(x),Math.round(y),2)}};return j}
 /* ---------- caca-palavras ---------- */
 const TEMAS=[['Divas pop','MADONNA BEYONCE RIHANNA SHAKIRA ADELE ANITTA GAGA DUALIPA CHER SIA LORDE'],['Cinema','FILME ATOR ATRIZ CENA ROTEIRO OSCAR ESTREIA PIPOCA TRILHA CARTAZ TELA'],['Cultura pop','MEME SERIE FANDOM SHOW TURNE ALBUM CLIPE HIT REALITY PODCAST ICONE'],['Filmes','TITANIC BARBIE SHREK AVATAR CORINGA MATRIX FROZEN ROCKY GREASE TUBARAO PSICOSE'],['Mais divas','BRITNEY WHITNEY MARIAH OLIVIA BILLIE MILEY SELENA LUDMILLA IZA GLORIA KATY'],['Séries','FRIENDS LOST GLEE DARK ELITE WANDINHA EUPHORIA SUCCESS OFFICE LUCIFER NARCOS'],['Na pista','REFRAO BATIDA REMIX DANCA PALCO MICROFONE COREO PLAYLIST VINIL BALADA FEAT'],['Diretores','TARANTINO ALMODOVAR NOLAN GERWIG SPIELBERG SCORSESE KUBRICK VARDA COPPOLA BURTON WILDER'],['Hollywood','ZENDAYA STREEP MARILYN AUDREY BRANDO DENZEL VIOLA KEANU MARGOT PITT TIMOTHEE'],['Tapete vermelho','LOOK VESTIDO FOTO PREMIO GRAMMY GLAMOUR FLASH ESTILISTA JOIA DIVA FAMA']];
