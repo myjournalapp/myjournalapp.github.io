@@ -312,10 +312,10 @@ const abas=`<div class="abas">${[['perfil','Perfil'],['diario','Diário'],['list
 if(subPerfil==='listas')return `<div class="lb">${abas}<section><h3>Adicionar</h3><form class="addlink"><select name="tipo"><option value="filme">Filme</option><option value="musica">Música</option></select><input name="url" placeholder="Filme: link do Letterboxd" inputmode="url"><input name="nome" placeholder="Nome" required maxlength="60"><select name="estrelas" aria-label="Nota">${[5,4,3,2,1,0].map(n=>`<option value="${n}">${n?estrelas(n):'Sem nota'}</option>`).join('')}</select><label class="arquivo">Capa (imagem)<input type="file" accept="image/*" data-capa></label><button class="btn">Adicionar</button></form></section>
 ${[['filme','Filmes'],['musica','Músicas']].map(([k,t])=>`<section><h3>${t}</h3>${l.filter(x=>x.tipo===k).map(x=>`<div class="lin">${poster(x)}<div><b>${esc(x.nome)}</b><small>${estrelas(x.estrelas)}</small></div><button data-fav="${x.id}" aria-pressed="${!!x.fav}">${x.fav?'♥':'♡'}</button><button data-del="links:${x.id}" aria-label="Apagar">×</button></div>`).join('')||'<small>Nada por aqui ainda.</small>'}</section>`).join('')}</div>`;
 return `<div class="lb">${abas}<label class="capa" ${p.banner?`style="background-image:url(${esc(p.banner)})"`:''}><span>Trocar capa</span><input type="file" accept="image/*" data-banner hidden></label>
-<div class="quem">${p.foto?`<img src="${esc(p.foto)}" alt="Sua foto">`:'<div class="semfoto">Sem foto</div>'}<h1>${esc(p.nome||'Seu nome')}</h1><small>${p.nasc?`${idadeDe(p.nasc)} anos · ${signoDe(p.nasc)}`:''}</small><button data-perfil>Editar perfil</button><button data-intro>Ver apresentação</button><button data-tour>Ver tutorial</button><textarea data-bio rows="2" maxlength="160" placeholder="Escreva uma frase que é a sua cara">${esc(p.bio||'')}</textarea></div>
+<div class="quem">${p.foto?`<img src="${esc(p.foto)}" alt="Sua foto">`:'<div class="semfoto">Sem foto</div>'}<h1>${esc(p.nome||'Seu nome')}</h1><small>${p.nasc?`${idadeDe(p.nasc)} anos · ${signoDe(p.nasc)}`:''}</small><button data-perfil>Editar perfil</button><textarea data-bio rows="2" maxlength="160" placeholder="Escreva uma frase que é a sua cara">${esc(p.bio||'')}</textarea></div>
 ${[['filme','Filmes favoritos'],['musica','Músicas favoritas']].map(([k,t])=>`<section><h3>${t}</h3><div class="grade">${quatro(l.filter(x=>x.tipo===k&&x.fav),k)}</div></section>`).join('')}
 <section><h3>Atividade recente</h3><div class="grade">${l.slice(-4).reverse().map(x=>`<div>${poster(x)}<small>${estrelas(x.estrelas)}</small></div>`).join('')||'<small class="todo">Adicione um filme ou uma música em Listas.</small>'}</div></section>
-<section><h3>Meus cadernos</h3><div class="grade">${(db.cadernos||[]).map(c=>`<button class="caderno mini-cad" data-tab="cadernos" data-cad="abrir:${c.id}" ${capaDe(c)}>${c.adesivo?figura(c.adesivo):''}<b>${esc(c.nome)}</b></button>`).join('')}<button class="pst vazio" data-tab="cadernos" aria-label="Ver cadernos">+</button></div></section>
+<section><h3>Meus diários</h3><div class="grade">${(db.cadernos||[]).map(c=>`<button class="caderno mini-cad" data-tab="cadernos" data-cad="abrir:${c.id}" ${capaDe(c)}>${c.adesivo?figura(c.adesivo):''}<b>${esc(c.nome)}</b></button>`).join('')}<button class="pst vazio" data-tab="cadernos" aria-label="Ver diários">+</button></div></section>
 <section><h3>Seu ${mes}</h3><div class="grade tres">${[[top[1]?top[0]:'—','humor do mês'],[db.diario.filter(x=>x.data.startsWith(m)).length,'no diário'],[l.length,'nas listas']].map(([v,t])=>`<div class="num"><b>${v}</b><small>${t}</small></div>`).join('')}</div></section></div>`},
 diario(){const l=db.diario.filter(x=>(db.cadernos.some(c=>c.id===x.cad)?x.cad:'diario')===aberto).sort((a,b)=>b.data.localeCompare(a.data)||b.id.localeCompare(a.id));
 const dia=s=>new Date(s+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
@@ -368,7 +368,7 @@ c.setAttribute('role','img');c.setAttribute('aria-label',s);e.replaceChildren(c)
 document.fonts.load('italic 48px "Instrument Serif"').finally(render);
 function render(){
 app.innerHTML=views[tab]()+(tab==='hoje'?`<div style="margin-top:12px"><button data-backup>Baixar cópia dos dados</button></div>`:'');
-nav.innerHTML=[['hoje',innerWidth>820?'Visão geral':'Início'],['agenda','Agenda'],['metas','Metas'],['corpo','Corpo'],['mente','Mente'],['dinheiro','Dinheiro'],['cadernos','Cadernos'],['perfil','Perfil']].map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${px(k==='perfil'?'flor':k==='cadernos'?'diario':k,18)}${t}</button>`).join('');
+nav.innerHTML=[['hoje',innerWidth>820?'Visão geral':'Início'],['agenda','Agenda'],['metas','Metas'],['corpo','Corpo'],['mente','Mente'],['dinheiro','Dinheiro'],['cadernos','Diário'],['perfil','Perfil'],['ajustes',innerWidth>820?'Configurações':'Ajustes']].map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${k==='ajustes'?'<svg viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M0 1h9v1h-9zM2 0h2v3h-2zM0 4h9v1h-9zM5 3h2v3h-2zM0 7h9v1h-9zM1 6h2v3h-2z"/></svg>':px(k==='perfil'?'flor':k==='cadernos'?'diario':k,18)}${t}</button>`).join('');
 pixelar();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -440,7 +440,7 @@ const CENAS=[
 [()=>oi()+', que bom que você chegou','Respira. Este é o Journal, um lugar só seu.'],
 [()=>'Aqui cabem os seus dias','Os bonitos e os nem tanto. Todos são bem-vindos.'],
 [()=>'Sem pressa, com carinho','O que importa fica guardado, pra sua cabeça descansar.'],
-[()=>'Do seu jeito','Cadernos, colagens, músicas e filmes com a sua cara.'],
+[()=>'Do seu jeito','Diário, capas, músicas e filmes com a sua cara.'],
 [()=>'Como está o seu coração?','Marque o que sente e veja o seu mês ganhar cor.'],
 [()=>'Um dia de cada vez','É assim que um ano bonito acontece.']];
 // o cantinho ganha uma coisa nova a cada tela: [desenho, esquerda %, base px, tamanho, cor]
@@ -545,11 +545,11 @@ return `<div class="barrinha"><button data-cad="voltar">← Cadernos</button><bu
 const mudar=fn=>{const antes=JSON.stringify(db.cadernos||[]);db.cadernos=db.cadernos||[];fn();guardar(()=>{db.cadernos=JSON.parse(antes);render()})};
 const colar=(t,v,w)=>mudar(()=>{const i={id:id(),t,v,x:30,y:30,w,r:0};caderno().paginas[pag].push(i);escolhida=i.id});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cad]');if(!b)return;const [a,v]=b.dataset.cad.split(':'),c=caderno(),i=c&&c.paginas[pag].find(x=>x.id===escolhida);
-if(a==='novo'){const n=prompt('Nome do caderno');if(n&&n.trim())mudar(()=>{const x={id:id(),nome:n.trim().slice(0,40),cor:CORES[1],adesivo:'flor',capa:'',paginas:[[]]};db.cadernos.push(x);aberto=x.id;pag=0})}
+if(a==='novo'){const n=prompt('Nome do diário');if(n&&n.trim())mudar(()=>{const x={id:id(),nome:n.trim().slice(0,40),cor:CORES[1],adesivo:'flor',capa:'',paginas:[[]]};db.cadernos.push(x);aberto=x.id;pag=0})}
 else if(a==='abrir'){aberto=v;pag=0;escolhida=null;escrevendo=false;foto='';render()}
 else if(a==='voltar'){aberto=null;render()}
 else if(a==='nome'){const n=prompt('Novo nome',c.nome);if(n&&n.trim())mudar(()=>c.nome=n.trim().slice(0,40))}
-else if(a==='apagar'){if(confirm('Apagar este caderno e as colagens dele? Os escritos vão para Meu diário.'))mudar(()=>{db.cadernos=db.cadernos.filter(x=>x!==c);aberto=null})}
+else if(a==='apagar'){if(confirm('Apagar este diário? O que está escrito nele vai para Meu diário.'))mudar(()=>{db.cadernos=db.cadernos.filter(x=>x!==c);aberto=null})}
 else if(a==='cor')mudar(()=>{c.cor=v;c.capa=''});else if(a==='selo')mudar(()=>c.adesivo=v);else if(a==='semfoto')mudar(()=>c.capa='');
 else if(a==='texto'){const t=prompt('O que você quer escrever?');if(t&&t.trim())colar('texto',t.trim().slice(0,200),44)}
 else if(a==='peca')colar('adesivo',v,18);
@@ -623,8 +623,8 @@ const PASSOS=[
 ['corpo','Corpo','Medidas, hábitos e dicas de bem-estar.','Registre uma medida.','submit','[data-f=corpo]','[data-f=corpo]'],
 ['mente','Mente','Sono, terapia, leitura e o Bota fora.','Escreva um pensamento ruim e jogue fora.','submit','#fora','#fora'],
 ['dinheiro','Dinheiro','Entradas, saídas e a sua caixinha.','Anote uma entrada ou saída.','submit','[data-f=din]','[data-f=din]'],
-['cadernos','Cadernos','Seu diário e suas colagens.','Abra o caderno Meu diário.','click','[data-cad^="abrir"]','[data-cad="abrir:diario"]'],
-['perfil','Perfil','Sua foto, favoritos e cadernos.','Escreva uma frase que é a sua cara.','change','[data-bio]','[data-bio]']];
+['cadernos','Diário','Seu lugar de escrever.','Toque no lápis para escrever.','click','[data-escrita]','.lapis'],
+['perfil','Perfil','Sua foto, favoritos e diários.','Escreva uma frase que é a sua cara.','change','[data-bio]','[data-bio]']];
 let passo=-1,feito=false;
 function alvo(){document.querySelectorAll('.alvo').forEach(x=>x.classList.remove('alvo'));if(passo<0||feito)return;const el=document.querySelector(PASSOS[passo][6]);if(el)el.classList.add('alvo')}
 function cartao(){let c=document.querySelector('.tour');if(!c){c=document.createElement('div');c.className='tour';c.setAttribute('role','status');document.body.append(c)}
@@ -698,5 +698,84 @@ f.elements.tipo.value=d.tipo;f.elements.nome.value=d.nome.slice(0,60);capaNova=/
 aviso.textContent='';if(capaNova){const i=new Image();i.src=capaNova;i.alt='';i.className=d.tipo;aviso.append(i)}aviso.append(d.nome)},600)});
 </script>
 <style>.achado{display:flex;align-items:center;gap:10px;font-size:13px}.achado:empty{display:none}.achado img{width:56px;aspect-ratio:2/3;object-fit:cover}.achado img.musica{aspect-ratio:1}.lb .pst.quad{aspect-ratio:1}</style>
+<script>
+/* diario no estilo de app de notas: capas, grade de folhas e lapis flutuante */
+let capaAberta=false,busca='',folhaNova=null;
+const deQual=x=>db.cadernos.some(c=>c.id===x.cad)?x.cad:'diario';
+const quando=s=>new Date(s+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+const notasDe=qual=>db.diario.filter(x=>(!qual||deQual(x)===qual)&&(!busca||((x.titulo||'')+' '+x.texto).toLowerCase().includes(busca.toLowerCase()))).sort((a,b)=>b.data.localeCompare(a.data)||b.id.localeCompare(a.id));
+const grade=qual=>notasDe(qual).map(x=>`<button class="nt" data-escrita="${x.id}"><span class="mini">${x.foto?`<img src="${esc(x.foto)}" alt="">`:''}${esc(x.texto.slice(0,160))}</span><b>${esc(x.titulo||x.texto.slice(0,30)||'Sem título')}</b><small>${quando(x.data)}</small></button>`).join('')||`<p class="nada">${busca?'Nada encontrado.':'Nenhuma folha ainda. Toque no lápis para escrever.'}</p>`;
+const capa=(x,acao)=>`<button class="caderno" data-cad="${acao}" ${capaDe(x)}>${x.adesivo?figura(x.adesivo):''}<b>${esc(x.nome)}</b></button>`;
+const lapis='<button class="lapis" data-escrita="" aria-label="Escrever"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h2v1h1v2h-1v-1h-1v-1h-1zM5 2h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-1h1z"/></svg></button>';
+views.cadernos=()=>{const c=caderno();
+if(!c)return `${topo('diario','Diário','Seu lugar de escrever')}<input class="busca" type="search" placeholder="Buscar no diário" value="${esc(busca)}" aria-label="Buscar">
+<div class="capas">${db.cadernos.map(x=>capa(x,'abrir:'+x.id)).join('')}<button class="caderno novo" data-cad="novo"><b>+ Novo</b></button></div><h2>Todas as folhas</h2><div class="folhas">${grade()}</div>${lapis}`;
+return `<div class="barrinha"><button data-cad="voltar">← Diários</button><button data-capa>${capaAberta?'Fechar capa':'Personalizar capa'}</button></div><h2>${esc(c.nome)}</h2>
+${capaAberta?`<div class="card"><div class="caderno" ${capaDe(c)} style="max-width:140px">${c.adesivo?figura(c.adesivo):''}<b>${esc(c.nome)}</b></div>
+<div class="cores">${CORES.map(x=>`<button data-cad="cor:${x}" class="${c.cor===x?'on':''}" style="background:${x}" aria-label="Cor"></button>`).join('')}</div><label class="barrinha">Outra cor <input type="color" data-cadcor value="${c.cor}"></label><div class="barrinha">${opcoes('est',ESTAMPAS,c.estampa||'liso')}</div>
+<div class="cores">${ADESIVOS.map(x=>`<button data-cad="selo:${x}" aria-label="${x}">${figura(x)}</button>`).join('')}<button data-cad="selo:">×</button></div>
+<div class="barrinha"><label>Foto na capa<input type="file" accept="image/*" data-cadfoto="capa" hidden></label>${c.capa?'<button data-cad="semfoto">Tirar foto</button>':''}<button data-cad="nome">Renomear</button>${c.id==='diario'?'':'<button data-cad="apagar">Apagar diário</button>'}</div></div>`:''}
+<div class="folhas">${grade(c.id)}</div>${lapis}`};
+function abrirFolha(chave){const x=db.diario.find(n=>n.id===chave);folhaNova={foto:x?.foto||''};const atual=x?deQual(x):aberto||'diario';
+const f=document.createElement('form');f.className='folha-tela';f.noValidate=true;
+f.innerHTML=`<header><button type="button" data-sai aria-label="Voltar">←</button><select name="cad" aria-label="Diário">${db.cadernos.map(c=>`<option value="${c.id}" ${c.id===atual?'selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="ok">Salvar</button></header>
+<input name="titulo" placeholder="Título" value="${esc(x?.titulo||'')}" aria-label="Título"><input type="date" name="data" value="${x?.data||iso(new Date())}" aria-label="Data"><img class="anexada" alt="Foto da folha" ${x?.foto?`src="${esc(x.foto)}"`:'hidden'}>
+<textarea name="texto" placeholder="Comece a escrever…" aria-label="Texto">${esc(x?.texto||'')}</textarea>
+<footer><label>+ Foto<input type="file" accept="image/*" hidden></label><button type="button" data-semfoto>Tirar foto</button>${x?'<button type="button" data-apaga>Apagar folha</button>':''}</footer>`;
+const inicial=()=>[f.titulo.value,f.texto.value,f.data.value,f.cad.value,folhaNova.foto].join('|');
+document.body.append(f);const antes=inicial();if(!x)f.texto.focus();
+f.querySelector('[type=file]').onchange=e=>{const a=e.target.files[0];if(a)reduzir(a,600,u=>{folhaNova.foto=u;const i=f.querySelector('.anexada');i.src=u;i.hidden=false})};
+f.querySelector('[data-semfoto]').onclick=()=>{folhaNova.foto='';f.querySelector('.anexada').hidden=true};
+f.querySelector('[data-sai]').onclick=()=>{if(inicial()===antes||confirm('Sair sem salvar?'))f.remove()};
+const gravar=fn=>{const copia=JSON.stringify(db.diario);fn();let falhou=false;guardar(()=>{db.diario=JSON.parse(copia);falhou=true});if(!falhou){f.remove();render()}};
+const apaga=f.querySelector('[data-apaga]');if(apaga)apaga.onclick=()=>{if(confirm('Apagar esta folha?'))gravar(()=>db.diario=db.diario.filter(n=>n!==x))};
+f.onsubmit=e=>{e.preventDefault();const d={titulo:f.titulo.value.trim(),texto:f.texto.value.trim(),data:f.data.value||iso(new Date()),cad:f.cad.value,foto:folhaNova.foto};
+if(!d.texto&&!d.titulo&&!d.foto){f.remove();return}gravar(()=>{if(x)Object.assign(x,d);else db.diario.push({id:id(),...d})})}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-escrita]');if(b){abrirFolha(b.dataset.escrita);return}
+if(e.target.closest('[data-capa]')){capaAberta=!capaAberta;render();return}
+if(e.target.closest('[data-cad^="abrir"],[data-cad="voltar"]'))capaAberta=false;
+if(e.target.closest('[data-t]'))document.querySelector('.folha-tela')?.remove()});
+document.addEventListener('input',e=>{if(!e.target.classList.contains('busca'))return;busca=e.target.value;const c=caderno();document.querySelector('.folhas').innerHTML=grade(c&&c.id)});
+</script>
+<style>
+.busca{width:100%;margin-bottom:14px}
+.capas{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.capas .caderno{flex:0 0 108px}.caderno.novo{background:#fffdf6;box-shadow:none;border:2px dashed #51322944}
+.folhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px;padding-bottom:90px}
+.nt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none!important;padding:0!important;min-width:0;color:#513229;clip-path:none!important;border:0}
+.nt .mini{display:block;width:100%;aspect-ratio:3/4;overflow:hidden;background:#fffdf6;border:1px solid #5132291f;border-radius:14px;padding:9px;font-size:8.5px;line-height:1.5;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt .mini img{width:100%;height:55%;object-fit:cover;border-radius:6px;display:block;margin-bottom:5px}
+.nt b{font-size:12.5px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.nt small{font-size:11px;opacity:.6}
+.nada{grid-column:1/-1;opacity:.6}
+.lapis{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:11;width:58px;height:58px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;clip-path:none!important;background:#513229!important;box-shadow:0 6px 18px #51322955}
+.lapis svg{width:24px;height:24px;fill:#fce6b7;stroke:none}
+.folha-tela{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;background:#fffdf6;color:#513229;padding:env(safe-area-inset-top) max(16px,calc(50% - 340px)) env(safe-area-inset-bottom);margin:0}
+.folha-tela header,.folha-tela footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}.folha-tela footer{justify-content:flex-start;flex-wrap:wrap}
+.folha-tela footer label,.folha-tela button{cursor:pointer;background:#f4f1e2;color:#513229;padding:9px 14px;border:0;border-radius:10px;width:auto;margin:0}.folha-tela .ok{background:#513229;color:#f4f1e2}
+.folha-tela>input,.folha-tela textarea,.folha-tela select{background:transparent;border:0;clip-path:none;box-shadow:none;color:#513229;margin:0;padding:4px 0}
+.folha-tela [name=titulo]{font:italic 26px Palatino,'Palatino Linotype',Georgia,serif}.folha-tela [name=data]{opacity:.6;width:auto;align-self:flex-start}
+.folha-tela select{width:auto;max-width:55%;text-align:center;font-weight:700}
+.folha-tela textarea{flex:1;min-height:0;width:100%;resize:none;font-size:17px;line-height:32px;outline:0;background:repeating-linear-gradient(transparent 0 31px,#5132291c 31px 32px);background-attachment:local}
+.anexada{max-height:28vh;object-fit:contain;align-self:flex-start;border-radius:10px;margin:6px 0}
+</style>
+
+<script>
+/* configuracoes e modo escuro */
+const celular=matchMedia('(prefers-color-scheme: dark)'),temaEscuro=()=>db.tema==='escuro'||(db.tema!=='claro'&&celular.matches);
+const pintarTema=()=>{const d=temaEscuro();document.documentElement.classList.toggle('escuro',d);document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#161304':'#f4f1e2')};
+celular.addEventListener('change',pintarTema);document.addEventListener('visibilitychange',pintarTema);addEventListener('focus',pintarTema);
+views.ajustes=()=>`${topo('flor','Configurações','Do seu jeito')}<div class="card"><div class="ajuste temas"><div><b>Aparência</b><small>No automático, muda junto com o celular.</small></div><div>${[['auto','Automático'],['claro','Claro'],['escuro','Escuro']].map(([k,t])=>`<button data-tema="${k}" aria-pressed="${(db.tema||'auto')===k}">${t}</button>`).join('')}</div></div></div>
+<div class="card"><div class="ajuste"><div><b>Apresentação</b><small>Rever a abertura do Journal.</small></div><button data-intro>Ver apresentação</button></div><div class="ajuste"><div><b>Tutorial</b><small>Passo a passo, aba por aba.</small></div><button data-tour>Ver tutorial</button></div></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(!b)return;db.tema=b.dataset.tema;pintarTema();save()});
+pintarTema();render();
+</script>
+<style>
+.ajuste{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.ajuste small{display:block;opacity:.65}.ajuste button{flex:none}
+.temas{flex-wrap:wrap}.temas>div:last-child{display:flex;gap:6px;width:100%}.temas button{flex:1}.temas [aria-pressed=true]{background:#513229!important;color:#f4f1e2!important}
+.avatar,.avatar img{border-radius:50%!important;clip-path:none!important}.avatar{aspect-ratio:1;flex:none;align-self:flex-start;overflow:hidden;padding:0!important}.avatar img{width:100%;height:100%;object-fit:cover}
+.capas .caderno b{font-size:12px;padding:3px 6px}
+html.escuro{filter:invert(1) hue-rotate(180deg);background:#f4f1e2;min-height:100%}
+html.escuro :is(img,canvas,video,input[type=color],.mapabox,.caderno,.cores button[style]){filter:invert(1) hue-rotate(180deg)}
+html.escuro :is(.mapabox,.caderno) :is(img,canvas){filter:none}
+</style>
 </body>
 </html>
